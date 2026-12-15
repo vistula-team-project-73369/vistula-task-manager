@@ -1,9 +1,29 @@
+const DEFAULT_TASK_COLOR = "#2563eb";
+
+/** Represents a task record with its display color. */
+class Task {
+  constructor({ id = null, title, description = null, completed = false, color = DEFAULT_TASK_COLOR }) {
+    this.id = id;
+    this.title = title;
+    this.description = description;
+    this.completed = Boolean(completed);
+    this.color = Task.normalizeColor(color);
+  }
+
+  static normalizeColor(value) {
+    return typeof value === "string" && /^#[0-9a-fA-F]{6}$/.test(value.trim())
+      ? value.trim()
+      : DEFAULT_TASK_COLOR;
+  }
+}
+
 let config = null;
 
 // DOM Elements
 const taskForm = document.getElementById("task-form");
 const taskTitleInput = document.getElementById("task-title");
 const taskDescInput = document.getElementById("task-description");
+const taskColorInput = document.getElementById("task-color");
 const taskSubmitBtn = document.getElementById("task-submit");
 const cancelEditBtn = document.getElementById("cancel-edit");
 const editTaskIdInput = document.getElementById("edit-task-id");
@@ -80,14 +100,29 @@ function renderTasks(tasks) {
     return;
   }
 
-  tasks.forEach((task) => {
+  tasks.forEach((rawTask) => {
+    const task = new Task(rawTask);
+
     const item = document.createElement("div");
     item.className = "task-item" + (task.completed ? " completed" : "");
     item.setAttribute("data-id", task.id);
+    item.setAttribute("data-color", task.color);
+    item.style.borderLeftColor = task.color;
+
+    const headerEl = document.createElement("div");
+    headerEl.className = "task-header";
+
+    const colorDotEl = document.createElement("span");
+    colorDotEl.className = "task-color";
+    colorDotEl.style.backgroundColor = task.color;
+    colorDotEl.title = `Color: ${task.color}`;
 
     const titleEl = document.createElement("h3");
     titleEl.className = "task-title";
     titleEl.textContent = task.title;
+
+    headerEl.appendChild(colorDotEl);
+    headerEl.appendChild(titleEl);
 
     const descEl = document.createElement("p");
     descEl.className = "task-description";
@@ -122,7 +157,7 @@ function renderTasks(tasks) {
     actions.appendChild(editBtn);
     actions.appendChild(deleteBtn);
 
-    item.appendChild(titleEl);
+    item.appendChild(headerEl);
     item.appendChild(descEl);
     item.appendChild(statusEl);
     item.appendChild(actions);
@@ -137,6 +172,7 @@ taskForm.addEventListener("submit", async (e) => {
 
   const title = taskTitleInput.value.trim();
   const description = taskDescInput.value.trim();
+  const color = Task.normalizeColor(taskColorInput ? taskColorInput.value : DEFAULT_TASK_COLOR);
   const editId = editTaskIdInput.value;
 
   if (!title) {
@@ -151,7 +187,7 @@ taskForm.addEventListener("submit", async (e) => {
       const res = await fetch(endpoint, {
         method: "PATCH",
         headers: getHeaders(),
-        body: JSON.stringify({ title, description })
+        body: JSON.stringify({ title, description, color })
       });
 
       if (!res.ok) {
@@ -170,7 +206,8 @@ taskForm.addEventListener("submit", async (e) => {
         body: JSON.stringify({
           title,
           description: description || null,
-          completed: false
+          completed: false,
+          color
         })
       });
 
@@ -237,6 +274,9 @@ function startEditTask(task) {
   editTaskIdInput.value = task.id;
   taskTitleInput.value = task.title;
   taskDescInput.value = task.description || "";
+  if (taskColorInput) {
+    taskColorInput.value = Task.normalizeColor(task.color);
+  }
   taskSubmitBtn.textContent = "Save Changes";
   cancelEditBtn.style.display = "inline-block";
   taskTitleInput.focus();
@@ -250,6 +290,9 @@ cancelEditBtn.addEventListener("click", () => {
 function resetForm() {
   taskForm.reset();
   editTaskIdInput.value = "";
+  if (taskColorInput) {
+    taskColorInput.value = DEFAULT_TASK_COLOR;
+  }
   taskSubmitBtn.textContent = "Add Task";
   cancelEditBtn.style.display = "none";
 }
