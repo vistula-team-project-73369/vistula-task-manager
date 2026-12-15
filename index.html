@@ -17,6 +17,15 @@
     <div id="status-message" class="status-msg"></div>
 
     <section class="card">
+      <h2>Users</h2>
+      <form id="user-form" class="inline-form">
+        <input type="text" id="user-name" placeholder="Enter user name" required>
+        <button type="submit" id="user-submit">Add User</button>
+      </form>
+      <div id="user-list" class="user-list"></div>
+    </section>
+
+    <section class="card">
       <form id="task-form">
         <input type="hidden" id="edit-task-id" value="">
         <div class="form-group">
@@ -31,6 +40,12 @@
           <label for="task-color">Color</label>
           <input type="color" id="task-color" value="#2563eb">
         </div>
+        <div class="form-group">
+          <label for="task-user">Assign User</label>
+          <select id="task-user">
+            <option value="">Unassigned</option>
+          </select>
+        </div>
         <div class="form-actions">
           <button type="submit" id="task-submit">Add Task</button>
           <button type="button" id="cancel-edit" style="display: none;">Cancel Edit</button>
@@ -39,7 +54,13 @@
     </section>
 
     <section class="card">
-      <h2>Tasks</h2>
+      <div class="tasks-header">
+        <h2>Tasks</h2>
+        <select id="filter-user" aria-label="Filter tasks by user">
+          <option value="all">All Users</option>
+          <option value="unassigned">Unassigned</option>
+        </select>
+      </div>
       <div id="task-list">
         <!-- Tasks rendered dynamically by app.js -->
       </div>
